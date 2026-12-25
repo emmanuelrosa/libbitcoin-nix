@@ -19,6 +19,34 @@ In the example above, the selector recommends the *avxifma* build. This translat
 $ nix shell github:emmanuelrosa/libbitcoin-nix#libbitcoin-server-avxifma
 ``
 
+
+## NixOS libbitcoin module
+
+The included virtual machine configuration is a good example of how to configure libbitcoin server. Here's the TLDR:
+
+``
+services.libbitcoin-server.regtest = {
+    enable = true;
+    package = inputs.self.packages."${system}".libbitcoin-server;
+    settings = {
+      bitcoin.network = "regtest";
+
+      node = {
+        require_witness = true;
+        silent_start_height = 0;
+        provide_filters = true;
+      };
+
+      sparrow = {
+        bind = "127.0.0.1:50002";
+        connections = 10;
+      };
+    };
+  }
+``
+
+Similarly to the bitcoind NixOS module in Nixpkgs, you can configure multiple instances of libbitcoin server. However, the bulk of the configuration is done through the `settings` attribute set. There's no getting around it, you will have to learn how to configure libbitcoin server. Read their [documentation](https://libbitcoin.org/configuration/index.html) thoroughly.
+
 ## Try libbitcoin in a virtual machine
 
 This Nix flake includes a NixOS virtual machine configuration you can build to try out libbitcoin in regtest. The VM includes a minimal Wayland desktop, a web browser, Sparrow wallet, Bitcoin Core, libbitcoin server, and a money printer that generates regtest coins automatically. 
